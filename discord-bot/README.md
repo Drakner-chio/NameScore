@@ -41,12 +41,38 @@ change in `discord-bot/`; make the package public once under GitHub → Packages
 | `HOIST_FROM` | `10` – from this rank on, members are shown separately in the member list |
 | `ANNOUNCE_CHANNEL_ID` | optional; or use `/namescore channel` in the channel |
 
+On Unraid: open the terminal (`>_` icon at the top right).
+
+**Step A – once.** Replace the two placeholders first, then paste everything:
+
 ```bash
+mkdir -p /mnt/user/appdata/namescore-discord
+cat > /mnt/user/appdata/namescore-discord/bot.env <<EOF
+DISCORD_TOKEN=PASTE_BOT_TOKEN_HERE
+GUILD_ID=PASTE_SERVER_ID_HERE
+UPLOAD_TOKEN=$(openssl rand -hex 24)
+LANG_RANKS=de
+EOF
+cat /mnt/user/appdata/namescore-discord/bot.env
+```
+
+The last line shows the file; the `UPLOAD_TOKEN` goes into the uploader's `config.json`.
+To change something later: `nano /mnt/user/appdata/namescore-discord/bot.env`, then step B.
+
+**Step B – start, and the same for every update.** Copy as is:
+
+```bash
+docker pull ghcr.io/drakner-chio/namescore-discord:latest
+docker rm -f namescore-discord 2>/dev/null
 docker run -d --name namescore-discord --restart unless-stopped -p 8787:8787 \
   -v /mnt/user/appdata/namescore-discord:/data \
-  -e DISCORD_TOKEN=… -e GUILD_ID=… -e UPLOAD_TOKEN=… \
+  --env-file /mnt/user/appdata/namescore-discord/bot.env \
   ghcr.io/drakner-chio/namescore-discord:latest
+docker logs -f namescore-discord
 ```
+
+The log should end with `logged in as NameScore#…`; leave it with Ctrl+C (the bot keeps
+running). The container then also shows up in Unraid's *Docker* tab.
 
 ## 3. Uploader (Windows, on the keeper's PC)
 
