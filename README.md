@@ -40,6 +40,7 @@ Community addon for **World of Warcraft: Forever**: rate the names of players, g
 | `/ns users` | How many online guild members use NameScore (a number only, no names) |
 | `/ns optout` / `/ns optin` | Don't let others rate you and your pets / allow it again |
 | `/ns judges` | Your judge rank and the top judges |
+| `/ns discord CODE` | Link this character with the NameScore Discord bot ([how to set it up](discord-bot/README.md)) |
 | `/ns friends` | Sync with online friends on/off |
 | `/ns sync` | Request votes from your guild, group and online friends |
 

@@ -2,3 +2,6 @@
 *.zip
 .DS_Store
 docs/banner-source/fonts/
+__pycache__/
+discord-bot/uploader/config.json
+discord-bot/uploader/uploader.log

@@ -1,5 +1,11 @@
 # NameScore
 
+## Unreleased
+- **Discord ranks:** `/ns discord CODE` links your character with the new NameScore
+  Discord bot, which gives you a role for your judge rank and announces rank-ups.
+  The code is shared invisibly with guild, group and friends like everything else;
+  the bot and its uploader are optional and live in `discord-bot/` on GitHub.
+
 ## v1.1.1
 - **Judge ranks:** every name you rate makes you a better judge. 14 ranks at 1, 5, 10,
   20, 30, 40, 50, 75, 100, 150, 200, 250, 500 and 1000 rated names – modelled on the old

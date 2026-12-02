@@ -13,5 +13,6 @@ ignore:
   - README.md
   - TODO.md
   - docs
+  - discord-bot
   - media/icon.svg
   - media/icon-400.png

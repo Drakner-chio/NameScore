@@ -780,6 +780,42 @@ local function JudgeMessage()
     return "J|" .. judgeCount .. "|" .. ns.MyFaction()
 end
 
+-- ---------------------------------------------------------------
+-- Discord link (since 1.2): "/ns discord CODE" shares a code from the
+-- NameScore Discord bot with guild, group and friend peers:  DC|<code>
+-- Whoever runs the bot's uploader has it in their saved variables; the bot
+-- then knows which character belongs to which Discord account.
+-- ---------------------------------------------------------------
+local LINK_SHARE_DAYS = 14      -- own code is shared again at login for this long
+local LINK_KEEP_DAYS = 30       -- codes of others are kept for this long
+
+local function ValidCode(code)
+    return type(code) == "string" and #code >= 4 and #code <= 12 and code:match("^%w+$") ~= nil
+end
+
+local function OwnLinkMessage()
+    local link = ns.db.links[ns.me]
+    if link and ValidCode(link.c) and time() - (link.ts or 0) < LINK_SHARE_DAYS * 86400 then
+        return "DC|" .. link.c
+    end
+end
+
+function ns.SetDiscordCode(code)
+    code = code and code:upper()
+    if not ValidCode(code) then
+        ns.Print(L.DISCORD_USAGE)
+        return
+    end
+    ns.db.links[ns.me] = { c = code, ts = time() }
+    BroadcastAll("DC|" .. code)
+    ns.Print(string.format(L.DISCORD_SENT, code))
+end
+
+function ns.BroadcastLink()
+    local msg = OwnLinkMessage()
+    if msg then BroadcastAll(msg) end
+end
+
 function ns.BroadcastJudge()
     judgeSendPending = false
     if judgeCount > 0 or not ns.Setting("showInJudges") then BroadcastAll(JudgeMessage()) end
@@ -974,6 +1010,10 @@ local function HandleMessage(msg, sender, chatType)
         ns.NoteVersion(msg:sub(6))
     elseif msg:sub(1, 4) == "VER|" then
         ns.NoteVersion(msg:sub(5))
+    elseif msg:sub(1, 3) == "DC|" then
+        -- Discord link code of the sender (for the NameScore Discord bot)
+        local code = msg:sub(4)
+        if ValidCode(code) then ns.db.links[sender] = { c = code:upper(), ts = time() } end
     elseif msg:sub(1, 2) == "J|" then
         -- How many names the sender rated (judges list); -1 = don't list me
         local n, f = msg:match("^J|(%-?%d+)|([HA])$")
@@ -1007,6 +1047,8 @@ local function HandleMessage(msg, sender, chatType)
         if chatType == "WHISPER" then NoteFriendPeer(sender) end
         if ns.db.optOutTs then Enqueue(OptMessage(), "WHISPER", sender) end
         if judgeCount > 0 and ns.Setting("showInJudges") then Enqueue(JudgeMessage(), "WHISPER", sender) end
+        local linkMsg = OwnLinkMessage()
+        if linkMsg then Enqueue(linkMsg, "WHISPER", sender) end
         local newest = NewestOwnTs()
         if newest > 0 then Enqueue("HI|" .. newest, "WHISPER", sender) end
     elseif msg:sub(1, 4) == "OPT|" then
@@ -1107,6 +1149,10 @@ local function PruneDB(db)
     for name, j in pairs(db.judges or {}) do
         if (j.ts or 0) < limit then db.judges[name] = nil end
     end
+    local linkLimit = time() - LINK_KEEP_DAYS * 86400
+    for name, l in pairs(db.links or {}) do
+        if (l.ts or 0) < linkLimit then db.links[name] = nil end
+    end
 end
 
 -- ---------------------------------------------------------------
@@ -1123,6 +1169,7 @@ local CMD = {
     ich = "me", me = "me", moi = "me", yo = "me",
     optout = "optout", privat = "optout", private = "optout",
     optin = "optin", ["öffentlich"] = "optin", oeffentlich = "optin", public = "optin",
+    discord = "discord",
     richter = "judges", judges = "judges", juges = "judges", jueces = "judges", rang = "judges", rank = "judges",
     freunde = "friends", friends = "friends", amis = "friends", amigos = "friends",
     nutzer = "users", users = "users", utilisateurs = "users", usuarios = "users",
@@ -1203,6 +1250,8 @@ SlashCmdList.NAMESCORE = function(input)
         ns.ToggleSetting("showOwn", L.OPT_OWN)
     elseif cmd == "elvui" then
         ns.ToggleSetting("elvSkin", L.OPT_ELVUI)
+    elseif cmd == "discord" then
+        ns.SetDiscordCode(raw[2])
     elseif cmd == "judges" then
         ns.PrintJudges()
     elseif cmd == "friends" then
@@ -1226,6 +1275,7 @@ SlashCmdList.NAMESCORE = function(input)
         ns.Print(L.HELP_SIZE)
         ns.Print(L.HELP_MINIMAP)
         ns.Print(L.HELP_JUDGES)
+        ns.Print(L.HELP_DISCORD)
         ns.Print(L.HELP_FRIENDS)
         ns.Print(L.HELP_SYNC)
     end
@@ -1251,6 +1301,8 @@ ev:SetScript("OnEvent", function(_, event, ...)
         ns.db.optout = ns.db.optout or {}   -- per player: { on = bool, ts = time }
         ns.db.rated = ns.db.rated or {}     -- per own character: { [key] = true }, never pruned
         ns.db.judges = ns.db.judges or {}   -- per player: { n = names rated, f = "H"/"A", ts = time }
+        ns.db.links = ns.db.links or {}     -- per player: { c = Discord link code, ts = time }
+        ns.db.chars = ns.db.chars or {}     -- own characters: { f = "H"/"A" } (for the Discord bot)
         for k, v in pairs(ns.DEFAULTS) do
             if ns.db.settings[k] == nil then ns.db.settings[k] = v end
         end
@@ -1269,6 +1321,7 @@ ev:SetScript("OnEvent", function(_, event, ...)
         NormalizeDB(ns.db)
         PruneDB(ns.db)
         CountJudge()
+        ns.db.chars[ns.me] = { f = ns.MyFaction() }
         -- Ask the server for the friend list, so it is there for the friends sync
         pcall(function() if C_FriendList and C_FriendList.ShowFriends then C_FriendList.ShowFriends() end end)
         C_Timer.After(8, function()
@@ -1278,13 +1331,14 @@ ev:SetScript("OnEvent", function(_, event, ...)
             ns.BroadcastOptOut()
             ns.BroadcastVersion()
             ns.BroadcastJudge()
+            ns.BroadcastLink()
             ns.RequestSync()
         end)
         C_Timer.After(20, function() ns.CountGuildUsers() end)
     elseif event == "FRIENDLIST_UPDATE" then
         if ns.me then ns.OnFriendListUpdate() end
     elseif event == "GROUP_JOINED" then
-        C_Timer.After(3, function() ns.BroadcastOptOut(); ns.BroadcastVersion(); ns.BroadcastJudge(); ns.RequestSync() end)
+        C_Timer.After(3, function() ns.BroadcastOptOut(); ns.BroadcastVersion(); ns.BroadcastJudge(); ns.BroadcastLink(); ns.RequestSync() end)
     elseif event == "CHAT_MSG_ADDON" then
         local prefix, msg, chatType, sender = ...
         if prefix == PREFIX and ns.db and ns.me then HandleMessage(msg, sender, chatType) end
