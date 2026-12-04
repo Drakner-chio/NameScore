@@ -165,6 +165,45 @@ class Store:
         found.sort(key=lambda key: -self._vote_count(key))
         return found[:limit]
 
+    def hall(self, kind=None, limit=25):
+        """Best rated names with a score: [(key, avg, votes, tags)] – kind = player/guild/pet or None"""
+        out = []
+        for (key,) in self.db.execute("SELECT DISTINCT key FROM votes WHERE s > 0"):
+            if kind and parse_key(key)[0] != kind:
+                continue
+            sc = self.score(key)
+            if sc and sc[1] >= MIN_VOTES:
+                out.append((key, sc[0], sc[1], sc[2]))
+        out.sort(key=lambda e: (-e[1], -e[2], e[0].lower()))
+        return out[:limit]
+
+    def recent_entries(self, limit=10):
+        """Names that most recently got their score: [(key, avg, votes, tags, since ts)]"""
+        out = []
+        for (key,) in self.db.execute("SELECT DISTINCT key FROM votes WHERE s > 0"):
+            sc = self.score(key)
+            if not sc or sc[1] < MIN_VOTES:
+                continue
+            ts = [r[0] for r in self.db.execute("SELECT ts FROM votes WHERE key = ? AND s > 0 ORDER BY ts", (key,))]
+            out.append((key, sc[0], sc[1], sc[2], ts[MIN_VOTES - 1]))
+        out.sort(key=lambda e: -e[4])
+        return out[:limit]
+
+    def stats(self):
+        q = self.db.execute
+        return {
+            "names": q("SELECT COUNT(DISTINCT key) FROM votes WHERE s > 0").fetchone()[0],
+            "votes": q("SELECT COUNT(*) FROM votes WHERE s > 0").fetchone()[0],
+            "judges": q("SELECT COUNT(*) FROM judges WHERE n > 0").fetchone()[0],
+            "linked": q("SELECT COUNT(DISTINCT user_id) FROM links").fetchone()[0],
+            "last_upload": int(self.get("last_upload", 0)),
+        }
+
+    def ladder(self):
+        """How many judges sit on each rank: {rank: count}"""
+        counts = Counter(ranks.rank_of(n) for (n,) in self.db.execute("SELECT n FROM judges WHERE n > 0"))
+        return counts
+
     def week(self, now=None):
         """Numbers for the weekly recap (last 7 days); opted-out players are left out"""
         now = now or int(time.time())
@@ -278,4 +317,5 @@ class Store:
                 linked.append((row[0], str(char)))
                 users.add(row[0])
         self.db.commit()
+        self.set("last_upload", now)
         return {"judges": len(counts), "linked": linked, "users": users, "new_entries": new_entries}

@@ -127,5 +127,12 @@ asyncio.run(bot.post_new_entries(g, ["G:Kein Plan", "P:Jäger-Mann:Fluffy", "Tan
                                      "Ver-Steckt", "Tanken-Stein"]))
 check("hidden entries never posted", all("Ver Steckt" not in m for m in g.ch.msgs), g.ch.msgs)
 
+import web  # noqa: E402
+page = web.render(st, "de")
+check("web page lists names", "Tanken Stein" in page and "&lt;Kein Plan&gt;" in page)
+check("web page hides opted-out", "Ver Steckt" not in page)
+st.process_upload(sv({"<script>-x": {"A-a": (9, [], 0), "B-b": (9, [], 0)}}))
+check("web page escapes names", "<script>-x" not in web.render(st, "en") and "&lt;script&gt;" in web.render(st, "en"))
+
 print("failed:", fails)
 sys.exit(1 if fails else 0)

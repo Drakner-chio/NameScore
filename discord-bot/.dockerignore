@@ -2,3 +2,4 @@ tests/
 uploader/
 *.md
 __pycache__/
+unraid/

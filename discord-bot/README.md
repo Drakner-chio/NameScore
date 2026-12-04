@@ -43,6 +43,31 @@ change in `discord-bot/`; make the package public once under GitHub → Packages
 | `RECAP_DAY`, `RECAP_HOUR` | weekly recap, default `6` (Sunday) and `19` o'clock; `RECAP_DAY=-1` switches it off |
 | `TZ` | time zone for the recap, default `Europe/Berlin` |
 
+### Unraid with the template (logo, Edit button, autostart, WebUI)
+
+1. Unraid terminal (`>_`), download the template:
+
+   ```bash
+   wget -qO /boot/config/plugins/dockerMan/templates-user/my-NameScore-Discord.xml \
+     https://raw.githubusercontent.com/Drakner-chio/NameScore/main/discord-bot/unraid/my-NameScore-Discord.xml
+   ```
+
+2. *Docker* tab → **Add Container** → *Template*: pick **NameScore-Discord** (under user templates).
+3. Fill in *Discord bot token*, *Discord server ID* and *Upload token* → **Apply**.
+4. In the *Docker* tab switch **Autostart** on. The icon menu has *WebUI* (the web page),
+   *Edit* (change settings later), *Logs* etc.
+
+Coming from the `docker run` setup below? Your values are in
+`cat /mnt/user/appdata/namescore-discord/bot.env`; remove the old container first with
+`docker rm -f namescore-discord`. The data folder stays the same, so nothing is lost.
+
+### Web page
+
+`http://<server-ip>:8787/` – hall of fame (filter players/guilds/pets), new entries, judges,
+the week, the rank ladder and how to join. Read only, no login: keep the port inside your LAN.
+
+### Without the template (plain docker run)
+
 On Unraid: open the terminal (`>_` icon at the top right).
 
 **Step A – once.** Replace the two placeholders first, then paste everything:

@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>NameScore-Discord</Name>
+  <Repository>ghcr.io/drakner-chio/namescore-discord:latest</Repository>
+  <Registry>https://github.com/Drakner-chio/NameScore/pkgs/container/namescore-discord</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/Drakner-chio/NameScore</Support>
+  <Project>https://github.com/Drakner-chio/NameScore/tree/main/discord-bot</Project>
+  <Overview>NameScore Discord bot: gives members a role for their NameScore judge rank, posts rank-ups, new hall of fame entries and a weekly recap. Web page with hall of fame, judges and ranks on the same port. Data comes from the NameScore uploader on the keeper's PC.</Overview>
+  <Category>Other: Tools:</Category>
+  <WebUI>http://[IP]:[PORT:8787]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/Drakner-chio/NameScore/main/discord-bot/unraid/my-NameScore-Discord.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/Drakner-chio/NameScore/main/media/icon-400.png</Icon>
+  <ExtraParams>--restart unless-stopped</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DonateText/>
+  <DonateLink/>
+  <Config Name="Web page and upload port" Target="8787" Default="8787" Mode="tcp" Description="The uploader sends to this port; the web page runs on it too." Type="Port" Display="always" Required="true" Mask="false">8787</Config>
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/namescore-discord" Mode="rw" Description="Links, judges and votes (SQLite)." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/namescore-discord</Config>
+  <Config Name="Discord bot token" Target="DISCORD_TOKEN" Default="" Mode="" Description="Developer Portal: Bot, Reset Token." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="Discord server ID" Target="GUILD_ID" Default="" Mode="" Description="Developer mode on, right-click the server, Copy Server ID." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="Upload token" Target="UPLOAD_TOKEN" Default="" Mode="" Description="Any long secret. The same value goes into the uploader's config.json as token." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="Language of the rank names" Target="LANG_RANKS" Default="de|en" Mode="" Description="de or en" Type="Variable" Display="always" Required="false" Mask="false">de</Config>
+  <Config Name="Weekly recap day" Target="RECAP_DAY" Default="6" Mode="" Description="0 = Monday ... 6 = Sunday, -1 = off" Type="Variable" Display="advanced" Required="false" Mask="false">6</Config>
+  <Config Name="Weekly recap hour" Target="RECAP_HOUR" Default="19" Mode="" Description="Hour of the day (0-23)" Type="Variable" Display="advanced" Required="false" Mask="false">19</Config>
+  <Config Name="Separate list from rank" Target="HOIST_FROM" Default="10" Mode="" Description="From this judge rank on, members are shown separately in the member list" Type="Variable" Display="advanced" Required="false" Mask="false">10</Config>
+  <Config Name="Announce channel ID" Target="ANNOUNCE_CHANNEL_ID" Default="" Mode="" Description="Optional - easier: /namescore channel in Discord" Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+</Container>

@@ -16,6 +16,7 @@ from discord import app_commands
 from discord.ext import tasks
 
 import ranks
+import web as page
 from store import MIN_VOTES, Store, display_name, parse_key
 
 log = logging.getLogger("namescore")
@@ -289,6 +290,14 @@ async def handle_health(_request):
     return web.Response(text="ok")
 
 
+async def handle_page(_request):
+    return web.Response(text=page.render(store, LANG), content_type="text/html", charset="utf-8")
+
+
+async def handle_logo(_request):
+    return web.FileResponse(os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "logo.png"))
+
+
 # ---------------------------------------------------------------- commands
 @group.command(name="link", description="Link a WoW character (you get a code for /ns discord)")
 async def cmd_link(inter: discord.Interaction):
@@ -415,6 +424,8 @@ async def setup_hook():
     app = web.Application(client_max_size=MAX_UPLOAD)
     app.router.add_post("/upload", handle_upload)
     app.router.add_get("/health", handle_health)
+    app.router.add_get("/", handle_page)
+    app.router.add_get("/logo.png", handle_logo)
     runner = web.AppRunner(app)
     await runner.setup()
     await web.TCPSite(runner, "0.0.0.0", PORT).start()
