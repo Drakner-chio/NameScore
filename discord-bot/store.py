@@ -6,8 +6,11 @@ import sqlite3
 import time
 
 import ranks
+from collections import Counter
 from luadata import parse_saved_variables
 
+MIN_VOTES = 2          # same as the addon: a score only counts from 2 votes
+VOTE_DAYS = 183        # the addon removes votes older than 6 months, so do we
 CODE_DAYS = 7          # a link code from /namescore link is valid this long
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   # no 0/O, 1/I
 
@@ -15,6 +18,22 @@ CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   # no 0/O, 1/I
 def display_name(char):
     """'Tankenstein-Eisenfaust' -> 'Tankenstein Eisenfaust'"""
     return char.replace("-", " ")
+
+
+def parse_key(key):
+    """('player', name) / ('guild', name) / ('pet', pet, owner) – like ns.ParseKey"""
+    if key.startswith("G:"):
+        return ("guild", key[2:])
+    if key.startswith("P:"):
+        owner, _, pet = key[2:].partition(":")
+        return ("pet", pet, owner)
+    return ("player", key)
+
+
+def owner_of_key(key):
+    """Player behind a key (for opt-out); guilds have none"""
+    k = parse_key(key)
+    return None if k[0] == "guild" else (k[2] if k[0] == "pet" else k[1])
 
 
 class Store:
@@ -26,6 +45,9 @@ class Store:
             CREATE TABLE IF NOT EXISTS judges  (char TEXT PRIMARY KEY, n INTEGER, f TEXT, updated INTEGER);
             CREATE TABLE IF NOT EXISTS shown   (user_id INTEGER PRIMARY KEY, rank INTEGER);
             CREATE TABLE IF NOT EXISTS config  (key TEXT PRIMARY KEY, value TEXT);
+            CREATE TABLE IF NOT EXISTS votes   (key TEXT, voter TEXT, s INTEGER, tags TEXT, ts INTEGER,
+                                                PRIMARY KEY (key, voter));
+            CREATE TABLE IF NOT EXISTS optout  (player TEXT PRIMARY KEY, hidden INTEGER, ts INTEGER);
         """)
         self.db.commit()
 
@@ -102,6 +124,108 @@ class Store:
         self.db.execute("INSERT OR REPLACE INTO judges VALUES (?, ?, ?, ?)", (char, int(n), faction, int(time.time())))
         self.db.commit()
 
+    # -- name scores ------------------------------------------------------
+    def is_hidden(self, key):
+        owner = owner_of_key(key)
+        if not owner:
+            return False
+        row = self.db.execute("SELECT hidden FROM optout WHERE lower(player) = lower(?)", (owner,)).fetchone()
+        return bool(row and row[0])
+
+    def _vote_count(self, key):
+        return self.db.execute("SELECT COUNT(*) FROM votes WHERE key = ? AND s > 0", (key,)).fetchone()[0]
+
+    def score(self, key):
+        """(average 1..10, votes, [(tag, count), …]) or None; None as well for opted-out players"""
+        if self.is_hidden(key):
+            return None
+        rows = self.db.execute("SELECT s, tags FROM votes WHERE key = ? AND s > 0", (key,)).fetchall()
+        if not rows:
+            return None
+        tags = Counter(t for _, tg in rows for t in (tg or "").split(",") if t)
+        return sum(r[0] for r in rows) / len(rows), len(rows), tags.most_common()
+
+    def find(self, query, limit=5):
+        """Keys matching a name typed in Discord: full name, first name, guild or pet name"""
+        q = query.strip().lower().replace(" ", "-")
+        if not q:
+            return []
+        found = []
+        for (key,) in self.db.execute("SELECT DISTINCT key FROM votes WHERE s > 0"):
+            k = parse_key(key)
+            kl = key.lower()
+            if k[0] == "player":
+                hit = kl == q or kl.startswith(q + "-")
+            elif k[0] == "guild":
+                hit = k[1].lower().replace(" ", "-") == q
+            else:
+                hit = k[1].lower().replace(" ", "-") == q
+            if hit:
+                found.append(key)
+        found.sort(key=lambda key: -self._vote_count(key))
+        return found[:limit]
+
+    def week(self, now=None):
+        """Numbers for the weekly recap (last 7 days); opted-out players are left out"""
+        now = now or int(time.time())
+        since = now - 7 * 86400
+        rows = [r for r in self.db.execute("SELECT key, voter, s, tags FROM votes WHERE s > 0 AND ts >= ?", (since,))
+                if not self.is_hidden(r[0])]
+        judges = Counter(r[1] for r in rows)
+        tags = Counter(t for r in rows for t in (r[3] or "").split(",") if t)
+        best = None
+        for key in {r[0] for r in rows}:
+            sc = self.score(key)
+            if sc and sc[1] >= MIN_VOTES and (best is None or (sc[0], sc[1]) > (best[1], best[2])):
+                best = (key, sc[0], sc[1], sc[2])
+        # names that got their score (2nd vote) this week
+        new_entries = 0
+        for (key,) in self.db.execute("SELECT DISTINCT key FROM votes WHERE s > 0 AND ts >= ?", (since,)):
+            ts = [r[0] for r in self.db.execute("SELECT ts FROM votes WHERE key = ? AND s > 0 ORDER BY ts", (key,))]
+            if len(ts) >= MIN_VOTES and ts[MIN_VOTES - 1] >= since and not self.is_hidden(key):
+                new_entries += 1
+        return {"votes": len(rows), "best": best, "judge": judges.most_common(1)[0] if judges else None,
+                "tag": tags.most_common(1)[0] if tags else None, "new_entries": new_entries}
+
+    def _merge_votes(self, data, now):
+        """Takes over newer votes and opt-outs; returns the keys that just reached MIN_VOTES"""
+        before = {}
+        changed = set()
+        for key, voters in (data.get("votes") or {}).items():
+            if not isinstance(voters, dict):
+                continue
+            key = str(key)
+            for voter, v in voters.items():
+                if not isinstance(v, dict) or not isinstance(v.get("s"), (int, float)):
+                    continue
+                ts = int(v.get("ts") or 0)
+                if ts < now - VOTE_DAYS * 86400:
+                    continue
+                row = self.db.execute("SELECT ts FROM votes WHERE key = ? AND voter = ?", (key, str(voter))).fetchone()
+                if row and row[0] >= ts:
+                    continue
+                if key not in before:
+                    before[key] = self._vote_count(key)
+                tags = v.get("tags") if isinstance(v.get("tags"), dict) else {}
+                s = max(0, min(10, int(v["s"])))
+                self.db.execute("INSERT OR REPLACE INTO votes VALUES (?, ?, ?, ?, ?)",
+                                (key, str(voter), s, ",".join(sorted(str(t) for t, on in tags.items() if on)), ts))
+                changed.add(key)
+
+        for player, o in (data.get("optout") or {}).items():
+            if isinstance(o, dict):
+                ts = int(o.get("ts") or 0)
+                row = self.db.execute("SELECT ts FROM optout WHERE player = ?", (str(player),)).fetchone()
+                if not row or ts > row[0]:
+                    self.db.execute("INSERT OR REPLACE INTO optout VALUES (?, ?, ?)", (str(player), 1 if o.get("on") else 0, ts))
+        # the uploader's own characters follow their own setting
+        own_hidden = 1 if (data.get("settings") or {}).get("optOut") else 0
+        for char in (data.get("chars") or {}):
+            self.db.execute("INSERT OR REPLACE INTO optout VALUES (?, ?, ?)", (str(char), own_hidden, now))
+
+        self.db.execute("DELETE FROM votes WHERE ts < ?", (now - VOTE_DAYS * 86400,))
+        return [k for k in changed if before.get(k, 0) < MIN_VOTES <= self._vote_count(k) and not self.is_hidden(k)]
+
     # -- upload -----------------------------------------------------------
     def process_upload(self, text):
         """Reads a NameScore.lua SavedVariables file.
@@ -124,6 +248,12 @@ class Store:
                 if isinstance(keys, dict) and keys:
                     f = (chars.get(char) or {}).get("f", "H")
                     counts[str(char)] = (len(keys), "A" if f == "A" else "H")
+
+        new_entries = self._merge_votes(data, now)
+        if self.get("hall_seeded") is None:
+            # first upload ever: everything is "new" – don't flood the channel
+            self.set("hall_seeded", 1)
+            new_entries = []
 
         users = set()
         for char, (n, f) in counts.items():
@@ -148,4 +278,4 @@ class Store:
                 linked.append((row[0], str(char)))
                 users.add(row[0])
         self.db.commit()
-        return {"judges": len(counts), "linked": linked, "users": users}
+        return {"judges": len(counts), "linked": linked, "users": users, "new_entries": new_entries}

@@ -5,15 +5,18 @@ their NameScore.lua SavedVariables to /upload after each logout or /reload.
 """
 
 import asyncio
+import datetime
 import logging
 import os
+from zoneinfo import ZoneInfo
 
 import discord
 from aiohttp import web
 from discord import app_commands
+from discord.ext import tasks
 
 import ranks
-from store import Store, display_name
+from store import MIN_VOTES, Store, display_name, parse_key
 
 log = logging.getLogger("namescore")
 
@@ -25,6 +28,9 @@ HOIST_FROM = int(os.environ.get("HOIST_FROM", "10"))      # show these ranks sep
 PORT = int(os.environ.get("PORT", "8787"))
 DATA_DIR = os.environ.get("DATA_DIR", "/data")
 MAX_UPLOAD = 20 * 1024 * 1024
+TZ = ZoneInfo(os.environ.get("TZ", "Europe/Berlin"))
+RECAP_DAY = int(os.environ.get("RECAP_DAY", "6"))      # 0 = Monday … 6 = Sunday; -1 = off
+RECAP_HOUR = int(os.environ.get("RECAP_HOUR", "19"))
 
 TEXT = {
     "de": {
@@ -44,6 +50,20 @@ TEXT = {
         "channel_set": "Aufstiege werden jetzt in {channel} gepostet.",
         "set_done": "{char}: {n} Namen gesetzt.",
         "refreshed": "Rollen aktualisiert ({n} Mitglieder).",
+        "new_entry": "✨ Neu in der Ruhmeshalle: {name} – **{rank} {score:.1f}**{tags}",
+        "new_entries": "✨ **{n} neue Einträge** in der Ruhmeshalle, darunter:",
+        "pet_of": "{pet} (Begleiter von {owner})",
+        "guild": "<{name}>",
+        "not_found": "Keinen bewerteten Namen „{q}“ gefunden.",
+        "hidden": "möchte nicht bewertet werden",
+        "too_few": "zu wenige Stimmen ({n}/{min})",
+        "votes": "{n} Stimmen",
+        "week_title": "📅 Die Woche bei NameScore",
+        "week_votes": "**{n}** neue Stimmen · **{e}** neue Einträge in der Ruhmeshalle",
+        "week_best": "🏅 **Name der Woche:** {name} – {rank} {score:.1f}{tags}",
+        "week_judge": "⚖️ **Fleißigster Richter:** {name} ({n} Stimmen)",
+        "week_tag": "🏷️ **Beliebtester Tag:** {tag} ({n}×)",
+        "week_quiet": "Diese Woche war es ruhig – keine neuen Stimmen.",
     },
     "en": {
         "link": "Your code: **{code}**\nIn the game, on the character you want to link, type:\n```/ns discord {code}```"
@@ -62,6 +82,20 @@ TEXT = {
         "channel_set": "Rank-ups are now posted in {channel}.",
         "set_done": "{char}: set to {n} names.",
         "refreshed": "Roles updated ({n} members).",
+        "new_entry": "✨ New in the hall of fame: {name} – **{rank} {score:.1f}**{tags}",
+        "new_entries": "✨ **{n} new entries** in the hall of fame, among them:",
+        "pet_of": "{pet} ({owner}'s pet)",
+        "guild": "<{name}>",
+        "not_found": "No rated name \"{q}\" found.",
+        "hidden": "doesn't want to be rated",
+        "too_few": "too few votes ({n}/{min})",
+        "votes": "{n} votes",
+        "week_title": "📅 The week at NameScore",
+        "week_votes": "**{n}** new votes · **{e}** new entries in the hall of fame",
+        "week_best": "🏅 **Name of the week:** {name} – {rank} {score:.1f}{tags}",
+        "week_judge": "⚖️ **Busiest judge:** {name} ({n} votes)",
+        "week_tag": "🏷️ **Favourite tag:** {tag} ({n}×)",
+        "week_quiet": "A quiet week – no new votes.",
     },
 }
 T = TEXT.get(LANG, TEXT["en"])
@@ -131,6 +165,88 @@ def rank_text(who, n, f):
     return T["rank"].format(icon=ranks.tier(r)[1], who=who, rank=ranks.rank_name(r, f, LANG), n=n, next=next_txt)
 
 
+def key_name(key, bold=True):
+    k = parse_key(key)
+    b = (lambda x: f"**{x}**") if bold else (lambda x: x)
+    if k[0] == "guild":
+        return b(T["guild"].format(name=k[1]))
+    if k[0] == "pet":
+        return T["pet_of"].format(pet=b(k[1]), owner=display_name(k[2]))
+    return b(display_name(k[1]))
+
+
+def tags_text(tags, limit=2):
+    if not tags:
+        return ""
+    return " · " + ", ".join(ranks.tag_label(t, LANG) for t, _ in tags[:limit])
+
+
+def entry_line(key, sc):
+    label, _ = ranks.score_rank(sc[0], LANG)
+    return T["new_entry"].format(name=key_name(key), rank=label, score=sc[0], tags=tags_text(sc[2]))
+
+
+async def post_new_entries(guild, keys):
+    scored = [(k, store.score(k)) for k in dict.fromkeys(keys)]
+    scored = [(k, sc) for k, sc in scored if sc]
+    if not scored:
+        return
+    scored.sort(key=lambda e: (-e[1][0], -e[1][1]))
+    if len(scored) <= 5:
+        for k, sc in scored:
+            await post(guild, entry_line(k, sc))
+    else:
+        lines = [T["new_entries"].format(n=len(scored))]
+        for k, sc in scored[:3]:
+            label, _ = ranks.score_rank(sc[0], LANG)
+            lines.append(f"• {key_name(k)} – **{label} {sc[0]:.1f}**{tags_text(sc[2])}")
+        await post(guild, "\n".join(lines))
+
+
+def week_embed():
+    w = store.week()
+    embed = discord.Embed(title=T["week_title"], colour=0xFFA62B)
+    if w["votes"] == 0:
+        embed.description = T["week_quiet"]
+        return embed, w
+    lines = [T["week_votes"].format(n=w["votes"], e=w["new_entries"])]
+    if w["best"]:
+        key, avg, n, tags = w["best"]
+        label, colour = ranks.score_rank(avg, LANG)
+        embed.colour = colour
+        lines.append(T["week_best"].format(name=key_name(key), rank=label, score=avg, tags=tags_text(tags)))
+    if w["judge"]:
+        name, n = w["judge"]
+        jn, f = store.judge(name)
+        r = ranks.rank_of(jn)
+        icon = f"{ranks.tier(r)[1]} " if r else ""
+        lines.append(T["week_judge"].format(name=f"{icon}**{display_name(name)}**", n=n))
+    if w["tag"]:
+        tag, n = w["tag"]
+        lines.append(T["week_tag"].format(tag=ranks.tag_label(tag, LANG), n=n))
+    embed.description = "\n".join(lines)
+    return embed, w
+
+
+@tasks.loop(minutes=5)
+async def weekly_recap():
+    if RECAP_DAY < 0:
+        return
+    now = datetime.datetime.now(TZ)
+    week = now.strftime("%G-%V")
+    if now.weekday() != RECAP_DAY or now.hour < RECAP_HOUR or store.get("recap_week") == week:
+        return
+    guild = client.get_guild(GUILD_ID)
+    channel_id = store.get("channel") or os.environ.get("ANNOUNCE_CHANNEL_ID")
+    channel = guild and channel_id and guild.get_channel(int(channel_id))
+    if not channel:
+        return
+    embed, w = week_embed()
+    store.set("recap_week", week)
+    if w["votes"] > 0:
+        await channel.send(embed=embed, allowed_mentions=discord.AllowedMentions.none())
+
+
 # ---------------------------------------------------------------- upload
 async def handle_upload(request):
     if request.headers.get("Authorization") != f"Bearer {UPLOAD_TOKEN}":
@@ -163,7 +279,9 @@ async def handle_upload(request):
                                                                rank=ranks.rank_name(r, f, LANG) or "–"))
             for uid in result["users"] - new_users:
                 changed += await update_member(guild, uid)
-    log.info("upload: %d judges, %d new links, %d roles changed", result["judges"], len(result["linked"]), changed)
+        await post_new_entries(guild, result["new_entries"])
+    log.info("upload: %d judges, %d new links, %d roles changed, %d new hall entries", result["judges"],
+             len(result["linked"]), changed, len(result["new_entries"]))
     return web.json_response({"judges": result["judges"], "linked": len(result["linked"]), "roles_changed": changed})
 
 
@@ -215,6 +333,39 @@ async def cmd_top(inter: discord.Interaction):
         who = f"**{display_name(char)}**" + (f" (<@{owner}>)" if owner else "")
         lines.append(f"`{i:>2}.` {ranks.tier(r)[1]} {who} – {ranks.rank_name(r, f, LANG)} · {n}")
     embed = discord.Embed(title=T["top_title"], description="\n".join(lines), colour=0xFFA62B)
+    await inter.response.send_message(embed=embed, allowed_mentions=discord.AllowedMentions.none())
+
+
+@group.command(name="name", description="Look up the NameScore of a player, guild or pet")
+@app_commands.describe(name="Name as in the game – first name is enough")
+async def cmd_name(inter: discord.Interaction, name: str):
+    keys = store.find(name)
+    if not keys:
+        await inter.response.send_message(T["not_found"].format(q=name), ephemeral=True)
+        return
+    embeds = []
+    for key in keys[:3]:
+        sc = store.score(key)
+        e = discord.Embed(title=key_name(key, bold=False))
+        if store.is_hidden(key) or not sc:
+            e.description = T["hidden"]
+            e.colour = 0x777777
+        elif sc[1] < MIN_VOTES:
+            e.description = T["too_few"].format(n=sc[1], min=MIN_VOTES)
+            e.colour = 0x777777
+        else:
+            label, colour = ranks.score_rank(sc[0], LANG)
+            e.colour = colour
+            e.description = f"**{sc[0]:.1f} {label}** · {T['votes'].format(n=sc[1])}"
+            if sc[2]:
+                e.description += "\n" + ", ".join(f"{ranks.tag_label(t, LANG)} ({c})" for t, c in sc[2][:4])
+        embeds.append(e)
+    await inter.response.send_message(embeds=embeds, allowed_mentions=discord.AllowedMentions.none())
+
+
+@group.command(name="week", description="The NameScore week: new votes, name of the week, busiest judge")
+async def cmd_week(inter: discord.Interaction):
+    embed, _ = week_embed()
     await inter.response.send_message(embed=embed, allowed_mentions=discord.AllowedMentions.none())
 
 
@@ -273,6 +424,8 @@ async def setup_hook():
 @client.event
 async def on_ready():
     log.info("logged in as %s", client.user)
+    if not weekly_recap.is_running():
+        weekly_recap.start()
 
 
 if __name__ == "__main__":

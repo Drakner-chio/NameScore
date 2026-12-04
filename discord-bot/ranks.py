@@ -72,3 +72,33 @@ def next_step(count):
     if r >= len(STEPS):
         return None
     return STEPS[r] - count, r + 1
+
+
+# ---------------------------------------------------------------- name scores
+SCORE_RANKS = [  # (min score, colour, de, en) – like ns.RANKS in the addon
+    (9.5, 0xFF8000, "Legendär", "Legendary"),
+    (8.5, 0xA335EE, "Episch", "Epic"),
+    (7.0, 0x0070DD, "Selten", "Rare"),
+    (5.0, 0x1EFF00, "Ungewöhnlich", "Uncommon"),
+    (3.0, 0xFFFFFF, "Gewöhnlich", "Common"),
+    (0.0, 0x9D9D9D, "Schrott", "Poor"),
+]
+
+TAGS = {
+    "lustig": ("Lustig", "Funny"), "episch": ("Episch", "Epic"), "kreativ": ("Kreativ", "Creative"),
+    "wortspiel": ("Wortspiel", "Wordplay"), "lore": ("Lore", "Lore"), "klassiker": ("Klassiker", "Classic"),
+    "cute": ("Süß", "Cute"), "cringe": ("Cringe", "Cringe"),
+}
+
+
+def score_rank(avg, lang):
+    """(label, colour) for a score 1..10"""
+    for low, colour, de, en in SCORE_RANKS:
+        if avg >= low:
+            return (de if lang == "de" else en), colour
+    return SCORE_RANKS[-1][2], SCORE_RANKS[-1][1]
+
+
+def tag_label(tag, lang):
+    pair = TAGS.get(tag)
+    return (pair[0] if lang == "de" else pair[1]) if pair else tag

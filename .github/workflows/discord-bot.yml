@@ -28,6 +28,7 @@ jobs:
           pip install -r requirements.txt
           python tests/test_store.py
           python tests/test_bot.py
+          python tests/test_hall.py
 
       - uses: docker/login-action@v3
         with:

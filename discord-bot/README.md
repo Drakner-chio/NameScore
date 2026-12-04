@@ -40,6 +40,8 @@ change in `discord-bot/`; make the package public once under GitHub → Packages
 | `LANG_RANKS` | `de` (default) or `en` – language of the rank names |
 | `HOIST_FROM` | `10` – from this rank on, members are shown separately in the member list |
 | `ANNOUNCE_CHANNEL_ID` | optional; or use `/namescore channel` in the channel |
+| `RECAP_DAY`, `RECAP_HOUR` | weekly recap, default `6` (Sunday) and `19` o'clock; `RECAP_DAY=-1` switches it off |
+| `TZ` | time zone for the recap, default `Europe/Berlin` |
 
 On Unraid: open the terminal (`>_` icon at the top right).
 
@@ -97,9 +99,22 @@ addon are not touched.
 | `/namescore unlink` | everyone | Remove your linked characters and your role |
 | `/namescore rank [member]` | everyone | Judge rank, count, next rank |
 | `/namescore top` | everyone | Top 10 judges |
+| `/namescore name <name>` | everyone | Score, rank and tags of a player, guild or pet (first name is enough) |
+| `/namescore week` | everyone | The last 7 days: new votes, name of the week, busiest judge, favourite tag |
 | `/namescore channel` | admins | Post rank-ups in this channel |
 | `/namescore set <character> <names>` | admins | Correct a count |
 | `/namescore refresh` | admins | Re-check all rank roles |
+
+## Posts in the announce channel
+
+- **Rank-ups** of linked members and a welcome when someone links a character
+- **New in the hall of fame:** a name, guild or pet that just got its 2nd vote (and with it a
+  score). More than 5 at once are combined into one post. The first upload only takes stock.
+- **Weekly recap** (Sunday 19:00): new votes, name of the week, busiest judge, favourite tag;
+  nothing is posted in a week without votes
+
+Only scores are shown – never who voted how, never a flop list. Players who opted out
+(`/ns optout`) and their pets don't appear anywhere.
 
 ## Good to know
 
