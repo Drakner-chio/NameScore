@@ -435,6 +435,16 @@ async def setup_hook():
 @client.event
 async def on_ready():
     log.info("logged in as %s", client.user)
+    guild = client.get_guild(GUILD_ID)
+    if guild:
+        for old, new in ranks.legacy_roles(LANG).items():
+            role = discord.utils.get(guild.roles, name=old)
+            if role and not discord.utils.get(guild.roles, name=new):
+                try:
+                    await role.edit(name=new, reason="NameScore rank renamed")
+                    log.info("renamed role %s -> %s", old, new)
+                except discord.HTTPException as e:
+                    log.warning("could not rename role %s: %s", old, e)
     if not weekly_recap.is_running():
         weekly_recap.start()
 

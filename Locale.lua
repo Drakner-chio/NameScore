@@ -115,11 +115,11 @@ local L = {
         "First Sergeant of Surnames", -- 30
         "Stone Guard of Nicknames", -- 40
         "Blood Guard of Puns", -- 50
-        "Legionnaire of Letters", -- 75
+        "Legionnaire of Callsigns", -- 75
         "Centurion of Consonants", -- 100
         "Champion of Names", -- 150
         "Lieutenant General of Lore", -- 200
-        "General of Nomenclature", -- 250
+        "General of Naming", -- 250
         "Warlord of Wordplay", -- 500
         "High Warlord of Names", -- 1000
     },
@@ -131,11 +131,11 @@ local L = {
         "Sergeant Major of Surnames", -- 30
         "Knight of Nicknames", -- 40
         "Knight-Lieutenant of Puns", -- 50
-        "Knight-Captain of Letters", -- 75
+        "Knight-Captain of Callsigns", -- 75
         "Knight-Champion of Consonants", -- 100
         "Lieutenant Commander of Names", -- 150
         "Commander of Lore", -- 200
-        "Marshal of Nomenclature", -- 250
+        "Marshal of Naming", -- 250
         "Field Marshal of Wordplay", -- 500
         "Grand Marshal of Names", -- 1000
     },
@@ -284,11 +284,11 @@ LOCALES.deDE = {
         "Rottenmeister der Nachnamen", -- 30
         "Steinwache der Spitznamen", -- 40
         "Blutwache der Wortspiele", -- 50
-        "Zornbringer der Lettern", -- 75
+        "Zornbringer der Rufnamen", -- 75
         "Klingenmeister der Konsonanten", -- 100
         "Feldherr der Namen", -- 150
         "Sturmreiter der Lore", -- 200
-        "Kriegsherr der Nomenklatur", -- 250
+        "Kriegsherr der Namensgebung", -- 250
         "Kriegsfürst des Wortwitzes", -- 500
         "Oberster Kriegsfürst der Namen", -- 1000
     },
@@ -300,11 +300,11 @@ LOCALES.deDE = {
         "Fähnrich der Nachnamen", -- 30
         "Leutnant der Spitznamen", -- 40
         "Hauptmann der Wortspiele", -- 50
-        "Kürassier der Lettern", -- 75
+        "Kürassier der Rufnamen", -- 75
         "Ritter der Konsonanten", -- 100
         "Feldkommandant der Namen", -- 150
         "Rittmeister der Lore", -- 200
-        "Marschall der Nomenklatur", -- 250
+        "Marschall der Namensgebung", -- 250
         "Feldmarschall des Wortwitzes", -- 500
         "Großmarschall der Namen", -- 1000
     },
@@ -451,11 +451,11 @@ LOCALES.frFR = {
         "Adjudant des noms de famille", -- 30
         "Garde de pierre des surnoms", -- 40
         "Garde de sang des calembours", -- 50
-        "Légionnaire des lettres", -- 75
+        "Légionnaire des prénoms", -- 75
         "Centurion des consonnes", -- 100
         "Champion des noms", -- 150
         "Lieutenant général du lore", -- 200
-        "Général de la nomenclature", -- 250
+        "Général du baptême", -- 250
         "Seigneur de guerre des jeux de mots", -- 500
         "Grand seigneur de guerre des noms", -- 1000
     },
@@ -467,11 +467,11 @@ LOCALES.frFR = {
         "Sergent-major des noms de famille", -- 30
         "Chevalier des surnoms", -- 40
         "Chevalier-lieutenant des calembours", -- 50
-        "Chevalier-capitaine des lettres", -- 75
+        "Chevalier-capitaine des prénoms", -- 75
         "Chevalier-champion des consonnes", -- 100
         "Lieutenant-commandant des noms", -- 150
         "Commandant du lore", -- 200
-        "Maréchal de la nomenclature", -- 250
+        "Maréchal du baptême", -- 250
         "Grand maréchal des jeux de mots", -- 500
         "Connétable des noms", -- 1000
     },
@@ -618,11 +618,11 @@ LOCALES.esES = {
         "Brigada de los apellidos", -- 30
         "Guardia de piedra de los apodos", -- 40
         "Guardia de sangre de los juegos de palabras", -- 50
-        "Legionario de las letras", -- 75
+        "Legionario de los nombres de pila", -- 75
         "Centurión de las consonantes", -- 100
         "Campeón de los nombres", -- 150
         "Teniente general del lore", -- 200
-        "General de la nomenclatura", -- 250
+        "General del bautizo", -- 250
         "Señor de la guerra del ingenio", -- 500
         "Gran señor de la guerra de los nombres", -- 1000
     },
@@ -634,11 +634,11 @@ LOCALES.esES = {
         "Sargento mayor de los apellidos", -- 30
         "Caballero de los apodos", -- 40
         "Caballero teniente de los juegos de palabras", -- 50
-        "Caballero capitán de las letras", -- 75
+        "Caballero capitán de los nombres de pila", -- 75
         "Caballero campeón de las consonantes", -- 100
         "Teniente coronel de los nombres", -- 150
         "Comandante del lore", -- 200
-        "Mariscal de la nomenclatura", -- 250
+        "Mariscal del bautizo", -- 250
         "Mariscal de campo del ingenio", -- 500
         "Gran mariscal de los nombres", -- 1000
     },

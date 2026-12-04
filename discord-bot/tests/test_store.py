@@ -27,7 +27,11 @@ check("floats", db["minimap"]["minimapPos"] == 212.5)
 
 check("rank steps", [ranks.rank_of(n) for n in (0, 1, 4, 5, 999, 1000, 5000)] == [0, 1, 1, 2, 13, 14, 14])
 check("role names", ranks.role_name(7, "H", "de") == "🗡️ Blutwache der Wortspiele", ranks.role_name(7, "H", "de"))
-check("28 distinct role names", len(ranks.all_role_names("de")) == 28, len(ranks.all_role_names("de")))
+check("28 distinct role names + 4 old ones", len(ranks.all_role_names("de")) == 32, len(ranks.all_role_names("de")))
+check("renamed roles map", ranks.legacy_roles("de") == {"🛡️ Zornbringer der Lettern": "🛡️ Zornbringer der Rufnamen",
+      "🛡️ Kürassier der Lettern": "🛡️ Kürassier der Rufnamen", "⚔️ Kriegsherr der Nomenklatur": "⚔️ Kriegsherr der Namensgebung",
+      "⚔️ Marschall der Nomenklatur": "⚔️ Marschall der Namensgebung"}, ranks.legacy_roles("de"))
+check("old role names still recognised", "🛡️ Zornbringer der Lettern" in ranks.all_role_names("de"))
 check("next step", ranks.next_step(3) == (2, 2) and ranks.next_step(1000) is None)
 
 with tempfile.TemporaryDirectory() as tmp:

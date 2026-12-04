@@ -5,22 +5,22 @@ STEPS = [1, 5, 10, 20, 30, 40, 50, 75, 100, 150, 200, 250, 500, 1000]
 NAMES = {
     "de": {
         "H": ["Namensspäher", "Grunzer der Grammatik", "Waffenträger der Silben", "Schlachtrufer der Rechtschreibung",
-              "Rottenmeister der Nachnamen", "Steinwache der Spitznamen", "Blutwache der Wortspiele", "Zornbringer der Lettern",
-              "Klingenmeister der Konsonanten", "Feldherr der Namen", "Sturmreiter der Lore", "Kriegsherr der Nomenklatur",
+              "Rottenmeister der Nachnamen", "Steinwache der Spitznamen", "Blutwache der Wortspiele", "Zornbringer der Rufnamen",
+              "Klingenmeister der Konsonanten", "Feldherr der Namen", "Sturmreiter der Lore", "Kriegsherr der Namensgebung",
               "Kriegsfürst des Wortwitzes", "Oberster Kriegsfürst der Namen"],
         "A": ["Namensgefreiter", "Fußknecht der Buchstaben", "Landsknecht der Silben", "Feldwebel der Rechtschreibung",
-              "Fähnrich der Nachnamen", "Leutnant der Spitznamen", "Hauptmann der Wortspiele", "Kürassier der Lettern",
-              "Ritter der Konsonanten", "Feldkommandant der Namen", "Rittmeister der Lore", "Marschall der Nomenklatur",
+              "Fähnrich der Nachnamen", "Leutnant der Spitznamen", "Hauptmann der Wortspiele", "Kürassier der Rufnamen",
+              "Ritter der Konsonanten", "Feldkommandant der Namen", "Rittmeister der Lore", "Marschall der Namensgebung",
               "Feldmarschall des Wortwitzes", "Großmarschall der Namen"],
     },
     "en": {
         "H": ["Scout of Names", "Grunt of Grammar", "Sergeant of Syllables", "Senior Sergeant of Spelling",
-              "First Sergeant of Surnames", "Stone Guard of Nicknames", "Blood Guard of Puns", "Legionnaire of Letters",
-              "Centurion of Consonants", "Champion of Names", "Lieutenant General of Lore", "General of Nomenclature",
+              "First Sergeant of Surnames", "Stone Guard of Nicknames", "Blood Guard of Puns", "Legionnaire of Callsigns",
+              "Centurion of Consonants", "Champion of Names", "Lieutenant General of Lore", "General of Naming",
               "Warlord of Wordplay", "High Warlord of Names"],
         "A": ["Private of Pseudonyms", "Corporal of the Alphabet", "Sergeant of Syllables", "Master Sergeant of Spelling",
-              "Sergeant Major of Surnames", "Knight of Nicknames", "Knight-Lieutenant of Puns", "Knight-Captain of Letters",
-              "Knight-Champion of Consonants", "Lieutenant Commander of Names", "Commander of Lore", "Marshal of Nomenclature",
+              "Sergeant Major of Surnames", "Knight of Nicknames", "Knight-Lieutenant of Puns", "Knight-Captain of Callsigns",
+              "Knight-Champion of Consonants", "Lieutenant Commander of Names", "Commander of Lore", "Marshal of Naming",
               "Field Marshal of Wordplay", "Grand Marshal of Names"],
     },
 }
@@ -62,8 +62,28 @@ def role_name(rank, faction, lang):
     return f"{tier(rank)[1]} {rank_name(rank, faction, lang)}"
 
 
+# Rank names that were renamed: existing Discord roles are renamed on start
+RENAMED = {
+    "de": {"Zornbringer der Lettern": "Zornbringer der Rufnamen", "Kürassier der Lettern": "Kürassier der Rufnamen",
+           "Kriegsherr der Nomenklatur": "Kriegsherr der Namensgebung", "Marschall der Nomenklatur": "Marschall der Namensgebung"},
+    "en": {"Legionnaire of Letters": "Legionnaire of Callsigns", "Knight-Captain of Letters": "Knight-Captain of Callsigns",
+           "General of Nomenclature": "General of Naming", "Marshal of Nomenclature": "Marshal of Naming"},
+}
+
+
+def legacy_roles(lang):
+    """{old role name: new role name}"""
+    out = {}
+    for old, new in RENAMED.get(lang, {}).items():
+        for r in range(1, 15):
+            for f in ("H", "A"):
+                if rank_name(r, f, lang) == new:
+                    out[f"{tier(r)[1]} {old}"] = role_name(r, f, lang)
+    return out
+
+
 def all_role_names(lang):
-    return {role_name(r, f, lang) for r in range(1, 15) for f in ("H", "A")}
+    return {role_name(r, f, lang) for r in range(1, 15) for f in ("H", "A")} | set(legacy_roles(lang))
 
 
 def next_step(count):
