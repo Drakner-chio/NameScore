@@ -1,6 +1,6 @@
 # NameScore
 
-## Unreleased
+## v1.2.1
 - Clearer judge rank names: rank 8 is now *Zornbringer/Kürassier der Rufnamen* (English
   *…of Callsigns*), rank 12 *Kriegsherr/Marschall der Namensgebung* (*…of Naming*)
 - **Discord ranks:** `/ns discord CODE` links your character with the new NameScore
