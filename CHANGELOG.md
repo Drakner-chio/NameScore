@@ -3,12 +3,6 @@
 ## v1.2.1
 - Clearer judge rank names: rank 8 is now *Zornbringer/Kürassier der Rufnamen* (English
   *…of Callsigns*), rank 12 *Kriegsherr/Marschall der Namensgebung* (*…of Naming*)
-- **Discord ranks:** `/ns discord CODE` links your character with the new NameScore
-  Discord bot, which gives you a role for your judge rank and announces rank-ups.
-  The code is shared invisibly with guild, group and friends like everything else;
-  the bot and its uploader are optional and live in `discord-bot/` on GitHub.
-  It also posts new hall of fame entries and a weekly recap, and looks up names with
-  `/namescore name`.
 
 ## v1.1.1
 - **Judge ranks:** every name you rate makes you a better judge. 14 ranks at 1, 5, 10,
