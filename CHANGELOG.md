@@ -1,5 +1,12 @@
 # NameScore
 
+## v1.2.2
+- Score ranks use the same quality names as the game: in German *Verbreitet, Selten, Rar* (blue is
+  *Rar*, not *Selten*), plus fixes in French and Spanish
+- German judge ranks 6 and 7 of the Horde follow the old PvP ranks: *Steingardist der Spitznamen* and
+  *Blutgardist der Wortspiele*
+- On/off in chat messages is translated, and the command help lists the *cute* tag
+
 ## v1.2.1
 - Clearer judge rank names: rank 8 is now *Zornbringer/Kürassier der Rufnamen* (English
   *…of Callsigns*), rank 12 *Kriegsherr/Marschall der Namensgebung* (*…of Naming*)

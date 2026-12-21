@@ -10,6 +10,8 @@ local L = {
     STAR            = "star",
     STARS           = "stars",
     YOURS           = "you: %s",
+    ON              = "ON",
+    OFF             = "OFF",
     SUBMIT          = "Submit",
     DELETE          = "Delete",
     CURRENT         = "Current: %s",
@@ -33,7 +35,7 @@ local L = {
 
     HELP_HEADER     = "Commands:",
     HELP_OPEN       = "/ns – open the rating window for your target (player or pet)",
-    HELP_RATE       = "/ns <0.5-5> [funny epic creative wordplay lore classic cringe] – rate your target directly",
+    HELP_RATE       = "/ns <0.5-5> [funny epic creative wordplay lore classic cute cringe] – rate your target directly",
     HELP_GUILD      = "/ns guild – rate your target's guild",
     HELP_DELETE     = "/ns delete [guild] – delete your vote for your target (or its guild)",
     HELP_CHECK      = "/ns check <name> – look up a player's score",
@@ -179,6 +181,8 @@ LOCALES.deDE = {
     STAR            = "Stern",
     STARS           = "Sterne",
     YOURS           = "du: %s",
+    ON              = "AN",
+    OFF             = "AUS",
     SUBMIT          = "Senden",
     DELETE          = "Löschen",
     CURRENT         = "Aktuell: %s",
@@ -202,7 +206,7 @@ LOCALES.deDE = {
 
     HELP_HEADER     = "Befehle:",
     HELP_OPEN       = "/ns – Bewertungsfenster für dein Ziel (Spieler oder Begleiter)",
-    HELP_RATE       = "/ns <0,5-5> [lustig episch kreativ wortspiel lore klassiker cringe] – Ziel direkt bewerten",
+    HELP_RATE       = "/ns <0,5-5> [lustig episch kreativ wortspiel lore klassiker süß cringe] – Ziel direkt bewerten",
     HELP_GUILD      = "/ns gilde – Gilde deines Ziels bewerten",
     HELP_DELETE     = "/ns löschen [gilde] – deine Stimme für dein Ziel (oder seine Gilde) löschen",
     HELP_CHECK      = "/ns check <Name> – Score nachschlagen",
@@ -282,8 +286,8 @@ LOCALES.deDE = {
         "Waffenträger der Silben", -- 10
         "Schlachtrufer der Rechtschreibung", -- 20
         "Rottenmeister der Nachnamen", -- 30
-        "Steinwache der Spitznamen", -- 40
-        "Blutwache der Wortspiele", -- 50
+        "Steingardist der Spitznamen", -- 40
+        "Blutgardist der Wortspiele", -- 50
         "Zornbringer der Rufnamen", -- 75
         "Klingenmeister der Konsonanten", -- 100
         "Feldherr der Namen", -- 150
@@ -332,10 +336,10 @@ LOCALES.deDE = {
 
     RANK_LEGENDARY  = "Legendär",
     RANK_EPIC       = "Episch",
-    RANK_RARE       = "Selten",
-    RANK_UNCOMMON   = "Ungewöhnlich",
-    RANK_COMMON     = "Gewöhnlich",
-    RANK_POOR       = "Schrott",
+    RANK_RARE       = "Rar",
+    RANK_UNCOMMON   = "Selten",
+    RANK_COMMON     = "Verbreitet",
+    RANK_POOR       = "Schlecht",
 }
 
 LOCALES.frFR = {
@@ -346,6 +350,8 @@ LOCALES.frFR = {
     STAR            = "étoile",
     STARS           = "étoiles",
     YOURS           = "toi : %s",
+    ON              = "OUI",
+    OFF             = "NON",
     SUBMIT          = "Envoyer",
     DELETE          = "Supprimer",
     CURRENT         = "Actuel : %s",
@@ -369,7 +375,7 @@ LOCALES.frFR = {
 
     HELP_HEADER     = "Commandes :",
     HELP_OPEN       = "/ns – ouvrir la fenêtre de notation pour ta cible (joueur ou familier)",
-    HELP_RATE       = "/ns <0,5-5> [drôle épique créatif calembour lore classique gênant] – noter ta cible directement",
+    HELP_RATE       = "/ns <0,5-5> [drôle épique créatif calembour lore classique mignon gênant] – noter ta cible directement",
     HELP_GUILD      = "/ns guild – noter la guilde de ta cible",
     HELP_DELETE     = "/ns delete [guild] – supprimer ton vote pour ta cible (ou sa guilde)",
     HELP_CHECK      = "/ns check <nom> – voir le score d'un joueur",
@@ -502,7 +508,7 @@ LOCALES.frFR = {
     RANK_RARE       = "Rare",
     RANK_UNCOMMON   = "Inhabituel",
     RANK_COMMON     = "Commun",
-    RANK_POOR       = "Médiocre",
+    RANK_POOR       = "Mauvais",
 }
 
 LOCALES.esES = {
@@ -513,6 +519,8 @@ LOCALES.esES = {
     STAR            = "estrella",
     STARS           = "estrellas",
     YOURS           = "tú: %s",
+    ON              = "SÍ",
+    OFF             = "NO",
     SUBMIT          = "Enviar",
     DELETE          = "Borrar",
     CURRENT         = "Actual: %s",
@@ -536,7 +544,7 @@ LOCALES.esES = {
 
     HELP_HEADER     = "Comandos:",
     HELP_OPEN       = "/ns – abrir la ventana de valoración para tu objetivo (jugador o mascota)",
-    HELP_RATE       = "/ns <0,5-5> [gracioso épico creativo ingenioso lore clásico cringe] – valorar a tu objetivo directamente",
+    HELP_RATE       = "/ns <0,5-5> [gracioso épico creativo ingenioso lore clásico adorable cringe] – valorar a tu objetivo directamente",
     HELP_GUILD      = "/ns guild – valorar la hermandad de tu objetivo",
     HELP_DELETE     = "/ns delete [guild] – borrar tu voto para tu objetivo (o su hermandad)",
     HELP_CHECK      = "/ns check <nombre> – ver la puntuación de un jugador",
@@ -667,7 +675,7 @@ LOCALES.esES = {
     RANK_LEGENDARY  = "Legendario",
     RANK_EPIC       = "Épico",
     RANK_RARE       = "Raro",
-    RANK_UNCOMMON   = "Poco común",
+    RANK_UNCOMMON   = "No común",
     RANK_COMMON     = "Común",
     RANK_POOR       = "Pobre",
 }

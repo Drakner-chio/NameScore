@@ -1256,10 +1256,10 @@ SlashCmdList.NAMESCORE = function(input)
         ns.PrintJudges()
     elseif cmd == "friends" then
         ns.SetFriendsSync(not ns.Setting("friendsSync"))
-        ns.Print(L.OPT_FRIENDS .. ": " .. (ns.Setting("friendsSync") and "|cff1eff00ON|r" or "|cffff4040OFF|r"))
+        ns.Print(L.OPT_FRIENDS .. ": " .. (ns.Setting("friendsSync") and "|cff1eff00" .. L.ON .. "|r" or "|cffff4040" .. L.OFF .. "|r"))
     elseif cmd == "minimap" then
         ns.SetMinimapShown(not ns.Setting("showMinimap"))
-        ns.Print(L.OPT_MINIMAP .. ": " .. (ns.Setting("showMinimap") and "|cff1eff00ON|r" or "|cffff4040OFF|r"))
+        ns.Print(L.OPT_MINIMAP .. ": " .. (ns.Setting("showMinimap") and "|cff1eff00" .. L.ON .. "|r" or "|cffff4040" .. L.OFF .. "|r"))
     else
         ns.Print(L.HELP_HEADER)
         ns.Print(L.HELP_OPEN)

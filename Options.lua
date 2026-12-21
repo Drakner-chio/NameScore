@@ -78,7 +78,7 @@ function ns.BuildOptions()
 end
 
 local function OnOff(v)
-    return v and "|cff1eff00ON|r" or "|cffff4040OFF|r"
+    return v and "|cff1eff00" .. L.ON .. "|r" or "|cffff4040" .. L.OFF .. "|r"
 end
 
 function ns.OpenOptions()

@@ -5,7 +5,7 @@ STEPS = [1, 5, 10, 20, 30, 40, 50, 75, 100, 150, 200, 250, 500, 1000]
 NAMES = {
     "de": {
         "H": ["Namensspäher", "Grunzer der Grammatik", "Waffenträger der Silben", "Schlachtrufer der Rechtschreibung",
-              "Rottenmeister der Nachnamen", "Steinwache der Spitznamen", "Blutwache der Wortspiele", "Zornbringer der Rufnamen",
+              "Rottenmeister der Nachnamen", "Steingardist der Spitznamen", "Blutgardist der Wortspiele", "Zornbringer der Rufnamen",
               "Klingenmeister der Konsonanten", "Feldherr der Namen", "Sturmreiter der Lore", "Kriegsherr der Namensgebung",
               "Kriegsfürst des Wortwitzes", "Oberster Kriegsfürst der Namen"],
         "A": ["Namensgefreiter", "Fußknecht der Buchstaben", "Landsknecht der Silben", "Feldwebel der Rechtschreibung",
@@ -65,7 +65,8 @@ def role_name(rank, faction, lang):
 # Rank names that were renamed: existing Discord roles are renamed on start
 RENAMED = {
     "de": {"Zornbringer der Lettern": "Zornbringer der Rufnamen", "Kürassier der Lettern": "Kürassier der Rufnamen",
-           "Kriegsherr der Nomenklatur": "Kriegsherr der Namensgebung", "Marschall der Nomenklatur": "Marschall der Namensgebung"},
+           "Kriegsherr der Nomenklatur": "Kriegsherr der Namensgebung", "Marschall der Nomenklatur": "Marschall der Namensgebung",
+           "Steinwache der Spitznamen": "Steingardist der Spitznamen", "Blutwache der Wortspiele": "Blutgardist der Wortspiele"},
     "en": {"Legionnaire of Letters": "Legionnaire of Callsigns", "Knight-Captain of Letters": "Knight-Captain of Callsigns",
            "General of Nomenclature": "General of Naming", "Marshal of Nomenclature": "Marshal of Naming"},
 }
@@ -98,10 +99,10 @@ def next_step(count):
 SCORE_RANKS = [  # (min score, colour, de, en) – like ns.RANKS in the addon
     (9.5, 0xFF8000, "Legendär", "Legendary"),
     (8.5, 0xA335EE, "Episch", "Epic"),
-    (7.0, 0x0070DD, "Selten", "Rare"),
-    (5.0, 0x1EFF00, "Ungewöhnlich", "Uncommon"),
-    (3.0, 0xFFFFFF, "Gewöhnlich", "Common"),
-    (0.0, 0x9D9D9D, "Schrott", "Poor"),
+    (7.0, 0x0070DD, "Rar", "Rare"),
+    (5.0, 0x1EFF00, "Selten", "Uncommon"),
+    (3.0, 0xFFFFFF, "Verbreitet", "Common"),
+    (0.0, 0x9D9D9D, "Schlecht", "Poor"),
 ]
 
 TAGS = {

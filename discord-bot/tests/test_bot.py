@@ -105,7 +105,7 @@ async def main():
     status, res = await upload(SAMPLE.replace("PLACEHOLDER", code))
     check("upload ok", status == 200 and res["linked"] == 1, res)
     m = guild.members[111]
-    check("role given (52 -> rank 7)", [r.name for r in m.roles] == ["🗡️ Blutwache der Wortspiele"], [r.name for r in m.roles])
+    check("role given (52 -> rank 7)", [r.name for r in m.roles] == ["🗡️ Blutgardist der Wortspiele"], [r.name for r in m.roles])
     check("DM sent", user.dms and "Fleißig Biene" in user.dms[0], user.dms)
     check("welcome post", guild.channel.msgs and "Fleißig Biene" in guild.channel.msgs[-1], guild.channel.msgs)
     check("no hoist below rank 10", not m.roles[0].hoist)
