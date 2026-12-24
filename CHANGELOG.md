@@ -1,5 +1,8 @@
 # NameScore
 
+## v1.2.3
+- The addon now shows up in its own category in the AddOn list, together with the author's other addons.
+
 ## v1.2.2
 - Score ranks use the same quality names as the game: in German *Verbreitet, Selten, Rar* (blue is
   *Rar*, not *Selten*), plus fixes in French and Spanish

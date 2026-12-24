@@ -1,5 +1,6 @@
 ## Interface: 16001
 ## Title: |cffff8000NameScore|r
+## Category: Foreverline
 ## Notes: Rate player, guild and pet names – community score in the tooltip
 ## Notes-deDE: Spieler-, Gilden- und Begleiternamen bewerten – Score im Tooltip
 ## IconTexture: Interface\AddOns\NameScore\media\Icon
